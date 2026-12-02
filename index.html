@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>V2X Communications for Intelligent Vehicles – Tutorial at IEEE IV 2027</title>
+<meta name="description" content="Proposed half-day tutorial at the IEEE Intelligent Vehicles Symposium 2027 (Perth): V2X standards, their technological evolution, and the future of vehicular communications.">
+<meta name="theme-color" content="#0c2340">
+<link rel="icon" href="assets/wilabv2xsim_logo.svg">
+<script>
+  // "js": blocks can be revealed; "pin": large screens show one section per screen
+  document.documentElement.classList.add('js');
+  if (window.matchMedia && matchMedia('(min-width: 1000px) and (min-height: 600px)').matches) document.documentElement.classList.add('pin');
+</script>
+<link rel="preload" href="assets/fonts/source-sans-3-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+  :root {
+    --navy:#0c2340; --navy-2:#13315a; --blue:#1d4f91; --teal:#0f6e74; --violet:#5b4a8b; --ochre:#8a6420;
+    --red:#a8322b; --gold:#b08a3e;
+    --ink:#1b2430; --muted:#566271; --line:#d9e0e8; --soft:#f4f6f9; --paper:#ffffff;
+    --serif:"Source Serif 4", Georgia, "Times New Roman", serif;
+    --sans:"Source Sans 3", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --wrap:1280px;      /* page width */
+    --measure:1060px;   /* maximum length of a line of running text */
+    --ease:cubic-bezier(.2,.65,.25,1);
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased; }
+  a { color:var(--blue); text-underline-offset:2px; }
+  a:hover { color:var(--navy); }
+  h1, h2, h3 { font-family:var(--serif); color:var(--navy); line-height:1.22; margin:0; }
+  h2 { font-size:clamp(1.6rem, 2.6vw, 2.1rem); font-weight:600; }
+  h3 { font-size:1.12rem; font-weight:600; }
+  p { margin:0 0 12px; }
+  .wrap { max-width:var(--wrap); margin:0 auto; padding:0 24px; }
+  .prose { max-width:var(--measure); }
+  .muted { color:var(--muted); }
+  .small { font-size:.88rem; }
+
+  /* Top strip */
+  .topbar { background:#081a31; color:#c9d4e3; font-size:.84rem; }
+  .topbar .wrap { display:flex; justify-content:space-between; gap:12px; padding-top:7px; padding-bottom:7px; flex-wrap:wrap; }
+  .topbar strong { color:#fff; font-weight:600; }
+  .status { border:1px solid rgba(255,255,255,.35); border-radius:3px; padding:0 8px; color:#fff; white-space:nowrap; }
+
+  /* Masthead */
+  .masthead { position:relative; background:var(--navy); color:#fff; overflow:hidden; border-bottom:4px solid var(--gold); }
+  .masthead .pattern { position:absolute; inset:0; width:100%; height:100%; opacity:.16; pointer-events:none; }
+  .masthead .photo { position:absolute; top:0; right:0; bottom:0; width:60%; background:url(assets/testbed_courtyard.jpg) center 70% / cover no-repeat; opacity:.5; pointer-events:none; }
+  .masthead .photo::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, var(--navy) 0%, rgba(12,35,64,.7) 40%, rgba(12,35,64,.25) 100%); }
+  .masthead .wrap { position:relative; padding-top:50px; padding-bottom:44px; }
+  .eyebrow { font-size:.86rem; text-transform:uppercase; letter-spacing:.14em; color:#d8c08a; font-weight:600; margin-bottom:12px; }
+  .masthead h1 { color:#fff; font-size:clamp(2rem, 3.5vw, 3.15rem); font-weight:600; letter-spacing:-.005em; text-wrap:balance; }
+  .masthead .sub { font-family:var(--serif); font-size:clamp(1.1rem, 1.75vw, 1.45rem); color:#d6e0ee; margin:10px 0 20px; font-weight:500; text-wrap:balance; }
+  .people { margin:0 0 30px; color:#e8eef6; display:flex; flex-wrap:wrap; gap:6px 26px; }
+  .people b { color:#fff; font-weight:600; }
+  .people span + span { border-left:1px solid rgba(255,255,255,.3); padding-left:26px; }
+  .facts { margin:0; background:#fff; color:var(--ink); border-radius:4px; box-shadow:0 10px 30px rgba(0,0,0,.25); display:grid; grid-template-columns:1fr 1fr; column-gap:44px; padding:6px 26px; }
+  .facts div { display:grid; grid-template-columns:130px 1fr; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
+  .facts div:nth-child(-n+2) { border-top:0; }
+  .facts dt { color:var(--muted); font-size:.93rem; }
+  .facts dd { margin:0; font-weight:600; color:var(--navy); font-size:.95rem; }
+  .js .hl { animation:hl-in .9s var(--ease) both; }
+  .js .masthead .eyebrow { animation-delay:.05s; } .js .masthead h1 { animation-delay:.15s; } .js .masthead .sub { animation-delay:.3s; }
+  .js .masthead .people { animation-delay:.45s; } .js .masthead .facts { animation-delay:.6s; } .js .masthead .open-cue { animation-delay:1s; }
+  @keyframes hl-in { from { opacity:0; transform:translateY(22px); } to { opacity:1; transform:none; } }
+
+  /* Navigation with reading progress */
+  nav.site { position:sticky; top:0; z-index:20; background:rgba(255,255,255,.97); border-bottom:1px solid var(--line); }
+  nav.site .wrap { display:flex; align-items:center; gap:24px; overflow-x:auto; scrollbar-width:none; }
+  nav.site .wrap::-webkit-scrollbar { display:none; }
+  nav.site .brand { font-family:var(--serif); font-weight:700; color:var(--navy); white-space:nowrap; padding:13px 0; margin-right:6px; }
+  nav.site a.l { color:var(--ink); text-decoration:none; font-size:.94rem; white-space:nowrap; padding:13px 0; border-bottom:2px solid transparent; }
+  nav.site a.l .k { color:var(--gold); font-weight:700; margin-right:4px; }
+  nav.site a.l:hover, nav.site a.l.on { color:var(--blue); border-bottom-color:var(--gold); }
+  nav.site .sep { width:1px; height:18px; background:var(--line); flex:none; }
+  .progress { position:absolute; left:0; right:0; bottom:-1px; height:2px; }
+  .progress span { display:block; height:100%; width:0; background:var(--gold); }
+
+  /* Screens.
+     Large screens: one section per screen. The section title stays fixed at the top;
+     only the blocks below it scroll. When they end, the next gesture brings the next
+     section, which arrives whole and stops.
+     Phones, short windows and no JavaScript: sections one after the other. */
+  .scene { padding:72px 0; scroll-margin-top:50px; }
+  .scene.alt { background:var(--soft); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .frame + .frame { margin-top:34px; }
+  html.pin { scroll-snap-type:y mandatory; scroll-padding-top:var(--head-h, 50px); }
+  /* Opening: the header fills the first screen */
+  .pin .intro { min-height:calc(100vh - var(--nav-h, 50px)); display:flex; flex-direction:column; scroll-snap-align:start; }
+  .pin .intro .masthead { flex:1; display:flex; align-items:center; }
+  .open-cue { display:none; }
+  .pin .open-cue { display:block; margin-top:28px; color:#c9d4e3; font-size:.8rem; letter-spacing:.14em; text-transform:uppercase; }
+  /* After the first scroll: a compact bar with title, event and presenters stays on top */
+  .minihead { display:none; }
+  .pin .minihead { display:block; position:fixed; top:0; left:0; right:0; z-index:30; background:var(--navy); color:#fff; border-bottom:2px solid var(--gold); transform:translateY(-110%); transition:transform .45s var(--ease); }
+  .pin.collapsed .minihead { transform:none; }
+  .minihead .wrap { display:flex; align-items:center; justify-content:space-between; gap:24px; padding-top:9px; padding-bottom:9px; }
+  .minihead .t { font-family:var(--serif); font-size:1.2rem; font-weight:600; line-height:1.2; }
+  .minihead .s { font-size:.82rem; color:#c9d4e3; margin-top:2px; }
+  .minihead .s b { color:#fff; font-weight:600; }
+  .pin.collapsed nav.site { top:var(--mini-h, 0px); }
+  .pin.collapsed nav.site .brand { display:none; }
+  /* the very top of the page is always a valid resting point */
+  .snap-top { height:1px; margin-bottom:-1px; }
+  .pin .snap-top { scroll-snap-align:start; }
+  .pin .scene { padding:0; height:calc(100vh - var(--head-h, 50px)); scroll-snap-align:start; scroll-snap-stop:always; scroll-margin-top:0; }
+  .pin .stage { height:100%; }
+  .pin .stage > .wrap { height:100%; display:flex; flex-direction:column; padding-top:26px; }
+  .pin .ch-head { flex:none; margin-bottom:12px; }
+  .pin .slot { flex:1; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; padding:6px 2px 24px; scrollbar-width:thin; scrollbar-color:#c3ccd7 transparent; }
+  .pin .slot::-webkit-scrollbar { width:6px; }
+  .pin .slot::-webkit-scrollbar-thumb { background:#c3ccd7; border-radius:3px; }
+  .pin .slot.more { -webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - 60px), transparent); mask-image:linear-gradient(to bottom, #000 calc(100% - 60px), transparent); }
+  .pin footer { scroll-snap-align:end; }
+  .more-cue { display:none; }
+  .pin .scene .more-cue { display:block; flex:none; text-align:center; font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); padding:6px 0 10px; transition:opacity .3s; }
+  .pin .scene .more-cue.off { opacity:0; }
+
+  /* Blocks appear one after the other as they come into view */
+  .js .item { opacity:0; transform:translateY(34px); transition:opacity .7s var(--ease), transform .7s var(--ease); }
+  .js .item.in { opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior:auto; }
+    .js .item { transform:none; }
+    .js .hl { animation-name:hl-fade; }
+    @keyframes hl-fade { from { opacity:0; } to { opacity:1; } }
+  }
+
+  /* Overview with the aerial background from the roll-up */
+  #overview { position:relative; overflow:hidden; background:#fff; }
+  #overview .bg { position:absolute; top:0; right:0; bottom:0; width:46%; background:url(assets/bg_intersection.jpg) center 40% / cover no-repeat; }
+  #overview .bg::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, #fff 0%, rgba(255,255,255,.55) 28%, rgba(255,255,255,0) 60%); }
+  #overview .stage { position:relative; }
+  #overview .ch-head, #overview .frame { max-width:720px; }
+  @media (max-width: 999px) {
+    #overview { padding-top:0; }
+    #overview .bg { position:static; display:block; width:auto; height:220px; margin:0 0 18px; }
+    #overview .bg::after { background:linear-gradient(180deg, rgba(255,255,255,0) 40%, #fff 100%); }
+  }
+
+  /* Headings */
+  .ch-head { margin-bottom:26px; max-width:var(--measure); }
+  .ch-kicker { display:flex; gap:14px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px; font-size:.86rem; }
+  .ch-kicker .c { font-family:var(--serif); color:var(--gold); font-weight:600; font-size:1rem; }
+  .ch-kicker .p { color:var(--muted); text-transform:uppercase; letter-spacing:.1em; font-size:.76rem; font-weight:700; border-left:1px solid var(--line); padding-left:14px; }
+  .rule { width:56px; height:3px; background:var(--gold); margin:14px 0 0; border:0; }
+  .ch-intro { font-family:var(--serif); font-size:1.2rem; line-height:1.5; color:var(--navy-2); margin:14px 0 0; }
+  .sub-h { margin:26px 0 12px; }
+  .era { display:flex; align-items:baseline; gap:12px; margin:0 0 14px; }
+  .era span { color:var(--muted); font-size:.9rem; }
+
+  /* Overview */
+  .lead { font-family:var(--serif); font-size:1.24rem; line-height:1.5; color:var(--navy-2); }
+  aside.note { border-left:3px solid var(--gold); padding:2px 0 2px 16px; color:var(--muted); font-size:.98rem; max-width:var(--measure); margin-top:18px; }
+  .route { list-style:none; margin:36px 0 0; padding:0; display:grid; grid-template-columns:repeat(5, 1fr); gap:18px; position:relative; }
+  .route::before { content:""; position:absolute; left:20px; right:20px; top:19px; height:2px; background:var(--line); }
+  .route li a { display:block; position:relative; text-decoration:none; color:var(--ink); }
+  .route .st { width:40px; height:40px; border-radius:50%; background:var(--navy); color:#fff; display:grid; place-items:center; font-family:var(--serif); font-weight:600; border:2px solid var(--gold); margin-bottom:10px; }
+  .route b { display:block; font-family:var(--serif); color:var(--navy); font-size:1.06rem; font-weight:600; }
+  .route small { display:block; color:var(--muted); font-size:.92rem; }
+  .route a:hover b { color:var(--blue); }
+
+  /* Steps: separate cards, so that each can enter on its own */
+  .steps { display:grid; grid-template-columns:repeat(5, 1fr); }
+  .steps > div { padding:16px 18px; background:#fff; border:1px solid var(--line); position:relative; }
+  .steps > div + div { margin-left:-1px; }
+  .steps > div + div::before { content:""; position:absolute; left:-7px; top:22px; width:12px; height:12px; background:#fff; border-top:1px solid var(--line); border-right:1px solid var(--line); transform:rotate(45deg); }
+  .steps .lvl { font-size:.74rem; text-transform:uppercase; letter-spacing:.1em; color:var(--gold); font-weight:700; }
+  .steps h4 { font-family:var(--serif); color:var(--navy); font-size:1.04rem; margin:4px 0 4px; font-weight:600; }
+  .steps p { font-size:.93rem; color:#3a4554; margin:0; }
+  .cards4 { display:grid; grid-template-columns:repeat(4, 1fr); gap:18px; }
+  .card { background:#fff; border:1px solid var(--line); border-top:3px solid var(--navy); border-radius:3px; padding:16px 18px; }
+  .card h4 { font-family:var(--serif); color:var(--navy); font-size:1.04rem; margin:0 0 4px; font-weight:600; }
+  .card p { font-size:.94rem; margin:0; color:#3a4554; }
+
+  /* Standards landscape: one row per block */
+  .l-row { display:grid; grid-template-columns:220px 220px 1fr; background:#fff; border:1px solid var(--line); border-top:0; }
+  .l-row > div { padding:13px 18px; font-size:.97rem; }
+  .l-head { background:var(--navy); border-color:var(--navy); }
+  .l-head > div { color:#fff; font-weight:600; font-size:.9rem; padding-top:10px; padding-bottom:10px; }
+  .l-row .lh { font-family:var(--serif); color:var(--navy); font-weight:600; background:#fafbfd; }
+  .l-row .b { font-weight:600; }
+
+  /* Generations: one row per block */
+  .g-row { display:grid; grid-template-columns:220px repeat(3, 1fr); background:#fff; border:1px solid var(--line); border-top:0; }
+  .g-row > div { padding:9px 16px; font-size:.96rem; border-left:1px solid var(--line); }
+  .g-row > div:first-child { border-left:0; }
+  .g-head { background:var(--navy); border-color:var(--navy); }
+  .g-head > div { color:#fff; font-weight:600; font-size:.9rem; border-left-color:rgba(255,255,255,.15); }
+  .g-head small { display:block; color:#c9d4e3; font-weight:400; }
+  .g-row .rh { font-family:var(--serif); font-weight:600; color:var(--navy); background:#fafbfd; }
+  .g-row .rh small { display:block; font-family:var(--sans); font-weight:400; color:var(--muted); font-size:.85rem; }
+  .g-row .cell b { display:block; color:var(--ink); }
+  .g-row .cell span { color:var(--muted); font-size:.92rem; }
+  .g-row .future { background:repeating-linear-gradient(135deg, #fff, #fff 8px, #f6f8fb 8px, #f6f8fb 16px); }
+  .g-row .na { color:var(--muted); font-style:italic; }
+
+  /* Timeline (continues across chapters) */
+  .timeline { list-style:none; margin:0; padding:0; max-width:var(--measure); }
+  .timeline li { display:grid; grid-template-columns:70px 22px 1fr; gap:0 14px; }
+  .timeline .yr { font-family:var(--serif); font-weight:700; color:var(--navy); font-size:1.08rem; text-align:right; }
+  .timeline .axis { position:relative; }
+  .timeline .axis::before { content:""; position:absolute; left:10px; top:0; bottom:0; width:2px; background:var(--line); }
+  .timeline .axis::after { content:""; position:absolute; left:4px; top:7px; width:14px; height:14px; border-radius:50%; background:#fff; border:3px solid var(--blue); }
+  .timeline li.future .axis::after { border-style:dashed; border-color:var(--muted); }
+  .timeline li:last-child .axis::before { bottom:auto; height:12px; }
+  .timeline .ev { padding-bottom:12px; }
+  .timeline .ev p { margin:0 0 4px; font-size:.98rem; }
+  .tag { display:inline-block; font-size:.72rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:1px 7px; border-radius:2px; border:1px solid currentColor; margin-right:6px; vertical-align:1px; }
+  .t-3gpp { color:var(--blue); } .t-ieee { color:var(--teal); } .t-etsi { color:var(--violet); } .t-reg { color:var(--ochre); } .t-itu { color:#3d5a3c; } .t-dep { color:#6a3d3a; }
+
+  /* Milestones in two columns (chapter 3) */
+  .timeline.two { columns:2; column-gap:48px; max-width:none; }
+  .timeline.two li { break-inside:avoid; }
+  .timeline.two li:last-child .axis::before { bottom:0; height:auto; }
+
+  /* Figures */
+  .figs { display:grid; grid-template-columns:1fr 1fr; gap:26px; }
+  figure { margin:0; background:#fff; border:1px solid var(--line); border-radius:3px; padding:16px; display:flex; flex-direction:column; }
+  figure svg { width:100%; height:auto; display:block; }
+  figure .paper { background:#fff; display:flex; align-items:center; justify-content:center; min-height:220px; }
+  figure .paper img { max-width:100%; max-height:300px; display:block; }
+  figcaption { font-size:.9rem; color:var(--muted); margin-top:10px; line-height:1.45; }
+  figcaption b { color:var(--navy); }
+  .side { display:grid; grid-template-columns:1fr 1fr; gap:34px; align-items:start; }
+
+  /* Diagram tokens */
+  .d-road { fill:#e3e8ef; } .d-mark { stroke:#fff; stroke-width:2; stroke-dasharray:10 8; }
+  .d-block { fill:#c9d2de; } .d-cone-a { fill:rgba(29,79,145,.13); } .d-cone-b { fill:rgba(15,110,116,.12); }
+  .d-los { stroke:var(--red); stroke-width:1.6; stroke-dasharray:5 5; fill:none; }
+  .d-vru { fill:var(--ochre); } .d-car-a { fill:var(--blue); } .d-car-b { fill:var(--teal); }
+  .d-wave { fill:none; stroke:var(--blue); stroke-width:1.4; opacity:.5; }
+  .d-link { fill:none; stroke:var(--blue); stroke-width:2; stroke-dasharray:6 5; }
+  .d-msg { fill:#fff; stroke:var(--blue); stroke-width:1.4; }
+  .d-text { fill:var(--ink); font:600 14px var(--sans); } .d-small { fill:var(--muted); font:13px var(--sans); }
+  .d-grid { fill:#f7f9fb; stroke:#b9c4d1; } .d-gl { stroke:#dfe5ec; }
+  .d-cand { fill:rgba(29,79,145,.07); stroke:var(--blue); stroke-dasharray:5 4; }
+  .d-occ { fill:#9aa6b4; } .d-excl { fill:#e4b1ab; stroke:var(--red); stroke-width:1; } .d-sel { fill:var(--blue); }
+  .d-brace { fill:none; stroke:var(--muted); stroke-width:1.4; }
+
+  /* Tools */
+  .tool { display:flex; gap:16px; align-items:center; padding:18px; background:#fff; border:1px solid var(--line); border-radius:3px; }
+  .tool img { width:54px; height:54px; flex:none; }
+  .photos { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .testbed .clip { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; background:#e3e8ef; }
+
+  /* Chapter 4 */
+  .perf { display:grid; grid-template-columns:1.15fr 1fr; gap:30px; align-items:start; }
+  .perf figure { padding:10px; }
+  .mlist { margin:0; background:#fff; border:1px solid var(--line); border-radius:3px; }
+  .mlist div { display:grid; grid-template-columns:190px 1fr; gap:12px; padding:7px 16px; border-top:1px solid var(--line); align-items:baseline; }
+  .mlist div:first-child { border-top:0; }
+  .mlist dt { font-family:var(--serif); color:var(--navy); font-weight:600; }
+  .mlist dd { margin:0; color:#3a4554; font-size:.95rem; }
+  .tool-strip { display:flex; align-items:center; gap:14px; margin-top:16px; padding:10px 16px; background:#fff; border:1px solid var(--line); border-radius:3px; }
+  .tool-strip img { width:34px; height:34px; flex:none; }
+  .tool-strip p { margin:0; font-size:.95rem; color:#3a4554; }
+  @media (max-width: 999px) { .perf { grid-template-columns:1fr; } .mlist div { grid-template-columns:1fr; gap:0; } }
+
+  /* Chapter 1: Day 1, Day 2, Day 3 */
+  .days { display:grid; grid-template-columns:repeat(3, 1fr); gap:24px; }
+  .day { padding:0; overflow:hidden; }
+  .day img { width:100%; height:auto; aspect-ratio:10/7; max-height:27vh; object-fit:cover; display:block; }  /* shorter on short screens, so the chapter fits in one screen */
+  .day figcaption { margin:0; padding:14px 18px 16px; color:#3a4554; font-size:.93rem; line-height:1.45; }
+  .day .lvl { font-size:.74rem; text-transform:uppercase; letter-spacing:.1em; color:var(--gold); font-weight:700; }
+  .day h4 { font-family:var(--serif); color:var(--navy); font-size:1.08rem; margin:4px 0 4px; font-weight:600; }
+  .day p { margin:0; }
+
+  /* Chapter 2: foundations and the collective perception figure side by side */
+  .found { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, min(560px, 44vh)); gap:40px; align-items:start; }
+  .found figure { padding:10px; }
+  .found figure img { width:100%; height:auto; display:block; }
+  @media (max-width: 999px) { .days, .found { grid-template-columns:1fr; } .day img { max-height:none; } }
+
+  /* Outlook */
+  .cols2 { display:grid; grid-template-columns:1fr 1fr; gap:34px; }
+  .cols2 h3 { margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  ul.plain { padding-left:18px; margin:0; }
+  ul.plain li { margin-bottom:6px; }
+
+  /* Programme */
+  .part-h { display:flex; justify-content:space-between; gap:16px; padding:9px 0 6px; border-bottom:1px solid var(--line); border-top:2px solid var(--navy); font-family:var(--serif); font-weight:600; color:var(--navy); font-size:1.08rem; }
+  .part-h span:last-child { font-family:var(--sans); color:var(--muted); font-weight:600; font-size:.92rem; white-space:nowrap; }
+  .row { display:grid; grid-template-columns:44px 1fr 190px 70px; gap:18px; padding:7px 0; border-bottom:1px solid var(--line); align-items:baseline; }
+  .row .n { font-family:var(--serif); font-weight:700; color:var(--gold); font-size:1.15rem; }
+  .row h3 { font-size:1.06rem; margin-bottom:2px; }
+  .row p { margin:0; font-size:.95rem; color:#3a4554; }
+  .row .who, .row .min { font-size:.92rem; color:var(--muted); }
+  .row .min { text-align:right; font-weight:600; color:var(--navy); }
+  .brk { text-align:center; padding:6px 0; color:var(--muted); font-size:.88rem; letter-spacing:.14em; text-transform:uppercase; background:#fff; border:1px solid var(--line); margin:10px 0; }
+
+  /* Presenters */
+  .ppl { display:grid; grid-template-columns:1fr 1fr; gap:26px; }
+  .person { background:#fff; border:1px solid var(--line); border-radius:3px; padding:22px 24px; }
+  .person header { display:flex; gap:16px; align-items:center; margin-bottom:12px; }
+  .mono { width:56px; height:56px; border-radius:50%; background:var(--navy); color:#fff; font-family:var(--serif); font-weight:600; display:grid; place-items:center; font-size:1.1rem; flex:none; border:2px solid var(--gold); }
+  .person .aff { color:var(--muted); font-size:.93rem; line-height:1.4; }
+  .person p { font-size:.97rem; }
+  .person .prev { font-size:.92rem; color:var(--muted); }
+  .affil { display:flex; align-items:center; justify-content:center; gap:56px; flex-wrap:wrap; margin-top:22px; padding:14px 24px; background:#fff; border:1px solid var(--line); border-radius:3px; }
+  .affil span { font-size:.76rem; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); font-weight:700; }
+  .affil img { height:44px; width:auto; display:block; }
+  .affil img.seal { height:68px; }
+
+  /* Participation */
+  .cols3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:30px; }
+  .cols3 h3 { margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  .cols3 p { font-size:.97rem; margin:0; }
+  .refs ol { padding-left:24px; font-size:.93rem; color:#3a4554; margin:10px 0 0; }
+  .refs li { margin-bottom:5px; }
+
+  footer { background:#081a31; color:#b9c6d8; font-size:.88rem; padding:30px 0 36px; border-top:4px solid var(--gold); }
+  footer a { color:#fff; }
+  footer p { margin-bottom:6px; max-width:var(--measure); }
+
+  @media (max-width: 1000px) {
+    .side, .cols2 { grid-template-columns:1fr; gap:26px; }
+    .facts { grid-template-columns:1fr; }
+    .facts div:nth-child(2) { border-top:1px solid var(--line); }
+    .route { grid-template-columns:1fr; gap:14px; }
+    .route::before { left:19px; right:auto; top:20px; bottom:20px; width:2px; height:auto; }
+    .route li a { display:grid; grid-template-columns:40px 1fr; gap:0 14px; }
+    .route .st { margin:0; grid-row:span 2; }
+    .steps { grid-template-columns:1fr; }
+    .steps > div + div { margin-left:0; margin-top:-1px; }
+    .steps > div + div::before { display:none; }
+    .cards4 { grid-template-columns:1fr 1fr; }
+    .cols3, .figs, .ppl { grid-template-columns:1fr; }
+    .g-head { display:none; }
+    .g-row { grid-template-columns:1fr; border-top:1px solid var(--line); margin-bottom:12px; }
+    .g-row > div { border-left:0; border-top:1px solid var(--line); }
+    .g-row > div:first-child { border-top:0; }
+    .g-row .rh { background:var(--navy); color:#fff; }
+    .g-row .rh small { color:#c9d4e3; }
+    .g-row .cell::before { content:attr(data-era); display:block; font-size:.74rem; text-transform:uppercase; letter-spacing:.1em; color:var(--gold); font-weight:700; margin-bottom:2px; }
+    .l-head { display:none; }
+    .l-row { grid-template-columns:1fr; border-top:1px solid var(--line); margin-bottom:12px; }
+    .l-row .lh { background:var(--navy); color:#fff; }
+    .l-row > div + div { padding-top:4px; }
+  }
+  @media (max-width: 640px) {
+    body { font-size:16px; }
+    .wrap { padding:0 16px; }
+    .scene { padding:50px 0; }
+    .masthead .wrap { padding-top:36px; padding-bottom:32px; }
+    .masthead .photo { width:100%; opacity:.3; }
+    .people { flex-direction:column; }
+    .people span + span { border-left:0; padding-left:0; }
+    .facts { padding:4px 18px; }
+    .facts div { grid-template-columns:96px 1fr; }
+    .cards4 { grid-template-columns:1fr; }
+    .row { grid-template-columns:34px 1fr; gap:4px 12px; }
+    .row .who, .row .min { grid-column:2; text-align:left; }
+    .timeline li { grid-template-columns:48px 22px 1fr; gap:0 10px; }
+    .timeline .yr { font-size:1rem; }
+    nav.site .wrap { gap:18px; }
+  }
+</style>
+</head>
+<body>
+<div class="snap-top" aria-hidden="true"></div>
+
+<div class="intro">
+<div class="topbar">
+  <div class="wrap">
+    <span><strong>IEEE Intelligent Vehicles Symposium (IV 2027)</strong> · Perth, Australia · 15–18 June 2027</span>
+    <span class="status">Tutorial proposal · subject to acceptance</span>
+  </div>
+</div>
+
+<header class="masthead">
+  <!-- Decorative pattern: road grid and radio coverage (original) -->
+  <svg class="pattern" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="none" stroke="#fff" stroke-width="1">
+      <path d="M0 300 H1200 M0 316 H1200 M760 0 V420 M776 0 V420 M1040 0 V420 M1056 0 V420 M0 120 H700"/>
+      <g opacity=".9"><circle cx="768" cy="308" r="60"/><circle cx="768" cy="308" r="110"/><circle cx="768" cy="308" r="160"/><circle cx="768" cy="308" r="210"/></g>
+      <g opacity=".6"><circle cx="1048" cy="120" r="50"/><circle cx="1048" cy="120" r="95"/><circle cx="1048" cy="120" r="140"/></g>
+    </g>
+  </svg>
+  <div class="photo" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="eyebrow hl">Half-day tutorial · IEEE IV 2027</div>
+    <h1 class="hl">V2X Communications for Intelligent Vehicles</h1>
+    <p class="sub hl">Fundamentals, Standards, and Performance Models for Cooperative Driving</p>
+    <p class="people hl"><span><b>Vittorio Todisco</b> and <b>Lorenzo Mario Amorosa</b> · University of Bologna and WiLab–CNIT, Italy</span></p>
+    <dl class="facts hl" aria-label="At a glance">
+      <div><dt>Event</dt><dd>IEEE Intelligent Vehicles Symposium 2027</dd></div>
+      <div><dt>Venue and dates</dt><dd>Perth, Australia · 15–18 June 2027</dd></div>
+      <div><dt>Duration</dt><dd>Half-day: 3 hours with a break</dd></div>
+      <div><dt>Format</dt><dd>Lectures, open-source simulator, recorded demonstration</dd></div>
+      <div><dt>Audience</dt><dd>Researchers, students and engineers in intelligent vehicles</dd></div>
+      <div><dt>Background</dt><dd>No prior knowledge of wireless communications</dd></div>
+    </dl>
+    <div class="open-cue hl">Scroll to continue ↓</div>
+  </div>
+</header>
+</div>
+
+<div class="minihead" aria-hidden="true">
+  <div class="wrap">
+    <div>
+      <div class="t">V2X Communications for Intelligent Vehicles</div>
+      <div class="s">Half-day tutorial · IEEE IV 2027 · Perth, 15–18 June 2027 · <b>V. Todisco</b>, <b>L. M. Amorosa</b></div>
+    </div>
+    <span class="status">Tutorial proposal</span>
+  </div>
+</div>
+
+<nav class="site" aria-label="Sections">
+  <div class="wrap">
+    <span class="brand">IV 2027 · V2X Tutorial</span>
+    <a class="l" href="#overview">Overview</a>
+    <span class="sep" aria-hidden="true"></span>
+    <a class="l" href="#why"><span class="k">1</span>Why V2X</a>
+    <a class="l" href="#standards"><span class="k">2</span>Standards</a>
+    <a class="l" href="#evolution"><span class="k">3</span>Evolution</a>
+    <a class="l" href="#performance"><span class="k">4</span>Performance</a>
+    <a class="l" href="#future"><span class="k">5</span>Toward 6G</a>
+    <span class="sep" aria-hidden="true"></span>
+    <a class="l" href="#programme">Programme</a>
+    <a class="l" href="#presenters">Presenters</a>
+    <a class="l" href="#participation">Participation</a>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</nav>
+
+<main>
+
+<!-- ============ OVERVIEW ============ -->
+<section id="overview" class="scene">
+  <div class="bg" aria-hidden="true"></div>
+  <div class="stage"><div class="wrap">
+    <div class="ch-head">
+      <div class="ch-kicker"><span class="c">Overview</span></div>
+      <h2>About the tutorial</h2>
+      <hr class="rule">
+    </div>
+    <div class="slot">
+      <div class="frame">
+        <div class="prose item">
+          <p class="lead">V2X lets intelligent vehicles share their state, what they perceive and what they intend to do.</p>
+          <p style="margin:0">This tutorial introduces V2X to intelligent-vehicle researchers who are new to the field: the standards and where deployment stands today, the metrics that matter for cooperative applications and how to model them, and the evolution toward 6G with learning-based and multi-agent approaches. No background in wireless communications is required.</p>
+        </div>
+        <aside class="note item">IEEE IV hosted tutorials on V2X communications in 2017 and 2018. Since then, standards, deployments and the use of V2X in cooperative driving have changed substantially.</aside>
+        <ol class="route item" aria-label="Structure of this page">
+          <li><a href="#why"><span class="st">1</span><b>Why V2X</b><small>What vehicles exchange</small></a></li>
+          <li><a href="#standards"><span class="st">2</span><b>Standards</b><small>Who defines what</small></a></li>
+          <li><a href="#evolution"><span class="st">3</span><b>Evolution</b><small>From 802.11p to NR-V2X</small></a></li>
+          <li><a href="#performance"><span class="st">4</span><b>Performance</b><small>What the network delivers</small></a></li>
+          <li><a href="#future"><span class="st">5</span><b>Toward 6G</b><small>Learning and cooperation</small></a></li>
+        </ol>
+      </div>
+    </div>
+    <div class="more-cue" aria-hidden="true">Scroll ↓</div>
+  </div></div>
+</section>
+
+<!-- ============ CHAPTER 1 ============ -->
+<section id="why" class="scene alt">
+  <div class="stage"><div class="wrap">
+    <div class="ch-head">
+      <div class="ch-kicker"><span class="c">Chapter 1 of 5</span><span class="p">Programme part 1</span></div>
+      <h2>Why V2X matters for intelligent vehicles</h2>
+      <hr class="rule">
+      <p class="ch-intro">V2X gives each vehicle information that its own sensors cannot provide.</p>
+    </div>
+    <div class="slot">
+      <div class="frame">
+        <p class="prose item">Vehicles communicate with each other (V2V), with the infrastructure (V2I), with vulnerable road users (V2P) and with the network (V2N), either directly over the sidelink or through the cellular network.</p>
+        <h3 class="sub-h item" data-w=".5">From awareness to cooperation</h3>
+        <div class="days">
+          <figure class="day item" data-w=".6">
+            <img src="assets/day1_awareness.jpg" width="483" height="338" alt="Vehicles on a highway, each broadcasting its own status">
+            <figcaption><div class="lvl">Day 1 · Cooperative awareness</div><h4>“Who and where I am”</h4><p>Position, speed and heading (CAM, BSM); event warnings (DENM); vulnerable road users (VAM).</p></figcaption>
+          </figure>
+          <figure class="day item" data-w=".6">
+            <img src="assets/day2_perception.jpg" width="483" height="338" alt="A connected car sharing the vehicles and pedestrians detected by its sensors">
+            <figcaption><div class="lvl">Day 2 · Collective perception</div><h4>“I also share what I see”</h4><p>Objects detected by on-board and roadside sensors, including unconnected pedestrians and cyclists (CPM).</p></figcaption>
+          </figure>
+          <figure class="day item" data-w=".6">
+            <img src="assets/day3_cooperation.jpg" width="447" height="313" alt="Vehicles at an intersection exchanging their planned manoeuvres">
+            <figcaption><div class="lvl">Day 3 · Cooperative driving</div><h4>“I also share what I plan”</h4><p>Manoeuvre coordination for merging, intersections and platooning (MCM); under standardisation.</p></figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+    <div class="more-cue" aria-hidden="true">Scroll ↓</div>
+  </div>
+  </div>
+</section>
+
+<!-- ============ CHAPTER 2 ============ -->
+<section id="standards" class="scene">
+  <div class="stage"><div class="wrap">
+    <div class="ch-head">
+      <div class="ch-kicker"><span class="c">Chapter 2 of 5</span><span class="p">Programme part 2</span></div>
+      <h2>Where V2X stands today: standards, regulation, deployment</h2>
+      <hr class="rule">
+      <p class="ch-intro">Different bodies specify V2X at different layers.</p>
+    </div>
+    <div class="slot">
+      <div class="frame">
+        <div class="land" role="table" aria-label="Who specifies V2X">
+          <div class="l-row l-head item" data-w=".5" role="row"><div role="columnheader">Layer</div><div role="columnheader">Bodies</div><div role="columnheader">What they specify</div></div>
+          <div class="l-row item" data-w=".7" role="row"><div class="lh" role="rowheader">Services and messages</div><div class="b" role="cell">ETSI · SAE</div><div role="cell">CAM, DENM, CPM, VAM; the Basic Safety Message (SAE J2735).</div></div>
+          <div class="l-row item" data-w=".7" role="row"><div class="lh" role="rowheader">Radio access</div><div class="b" role="cell">IEEE · 3GPP</div><div role="cell">IEEE 802.11p/bd (ITS-G5 in Europe); LTE-V2X and NR-V2X sidelink.</div></div>
+          <div class="l-row item" data-w=".7" role="row"><div class="lh" role="rowheader">Spectrum</div><div class="b" role="cell">Regional authorities</div><div role="cell">Bands and permitted technologies in Europe, the United States and China.</div></div>
+        </div>
+      </div>
+      <div class="frame">
+        <div class="found">
+          <div>
+            <div class="era item" data-w=".5"><h3>Foundations</h3><span>1999–2014</span></div>
+            <ol class="timeline">
+              <li class="item" data-w=".55"><div class="yr">1999</div><div class="axis"></div><div class="ev"><p><span class="tag t-reg">FCC</span>75 MHz in the 5.9 GHz band allocated to DSRC in the United States.</p></div></li>
+              <li class="item" data-w=".55"><div class="yr">2008</div><div class="axis"></div><div class="ev"><p><span class="tag t-reg">EU</span>5875–5905 MHz harmonised for safety-related ITS (Decision 2008/671/EC).</p></div></li>
+              <li class="item" data-w=".55"><div class="yr">2010</div><div class="axis"></div><div class="ev"><p><span class="tag t-ieee">IEEE</span>IEEE 802.11p published; basis of ITS-G5 and DSRC.</p></div></li>
+              <li class="item" data-w=".55"><div class="yr">2014</div><div class="axis"></div><div class="ev"><p><span class="tag t-etsi">ETSI</span>C-ITS Release 1: CAM and DENM.</p></div></li>
+            </ol>
+          </div>
+          <figure class="item" data-w=".6">
+            <img src="assets/cpm_collective_perception.jpg" width="1200" height="592" alt="Isometric street scene: a roadside camera detects a pedestrian on the crossing and notifies an approaching car that cannot see the pedestrian">
+            <figcaption><b>Collective perception.</b> A roadside unit detects a pedestrian and notifies an approaching car with limited visibility (CPM, ETSI TS 103 324).</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+    <div class="more-cue" aria-hidden="true">Scroll ↓</div>
+  </div></div>
+</section>
+
+<!-- ============ CHAPTER 3 ============ -->
+<section id="evolution" class="scene alt">
+  <div class="stage"><div class="wrap">
+    <div class="ch-head">
+      <div class="ch-kicker"><span class="c">Chapter 3 of 5</span><span class="p">Programme part 3</span></div>
+      <h2>From IEEE 802.11p to the NR sidelink</h2>
+      <hr class="rule">
+      <p class="ch-intro">Contention-based access in IEEE 802.11p/bd; scheduled or sensing-based access in the 3GPP sidelink.</p>
+    </div>
+    <div class="slot">
+      <div class="frame">
+        <div class="gens" role="table" aria-label="Generations of V2X technologies">
+          <div class="g-row g-head item" data-w=".5" role="row"><div role="columnheader"></div><div role="columnheader">First generation<small>2010s</small></div><div role="columnheader">Second generation<small>2020s</small></div><div role="columnheader">Toward 6G<small>around 2030</small></div></div>
+          <div class="g-row item" data-w=".8" role="row">
+            <div class="rh" role="rowheader">IEEE 802.11 family<small>WLAN-based access</small></div>
+            <div class="cell" data-era="First generation · 2010s"><b>IEEE 802.11p</b><span>ITS-G5, DSRC</span></div>
+            <div class="cell" data-era="Second generation · 2020s"><b>IEEE 802.11bd</b><span>Next Generation V2X</span></div>
+            <div class="cell future na" data-era="Toward 6G · around 2030"><span>Coexistence with cellular V2X</span></div>
+          </div>
+          <div class="g-row item" data-w=".8" role="row">
+            <div class="rh" role="rowheader">3GPP sidelink<small>cellular V2X</small></div>
+            <div class="cell" data-era="First generation · 2010s"><b>LTE-V2X</b><span>Releases 14–15</span></div>
+            <div class="cell" data-era="Second generation · 2020s"><b>NR-V2X</b><span>Releases 16–19</span></div>
+            <div class="cell future" data-era="Toward 6G · around 2030"><b>6G sidelink</b><span>Release-20 study, Release 21</span></div>
+          </div>
+          <div class="g-row item" data-w=".8" role="row">
+            <div class="rh" role="rowheader">Services<small>ETSI, SAE</small></div>
+            <div class="cell" data-era="First generation · 2010s"><b>Awareness and warnings</b><span>CAM, DENM, BSM</span></div>
+            <div class="cell" data-era="Second generation · 2020s"><b>Shared perception</b><span>CPM, VAM</span></div>
+            <div class="cell future" data-era="Toward 6G · around 2030"><b>Cooperative manoeuvres</b><span>Under development</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="frame">
+        <div class="era item" data-w=".5"><h3>Two generations</h3><span>2017–2024</span></div>
+        <ol class="timeline two">
+          <li class="item" data-w=".55"><div class="yr">2017</div><div class="axis"></div><div class="ev"><p><span class="tag t-3gpp">3GPP</span>Release 14: LTE-V2X sidelink.</p></div></li>
+          <li class="item" data-w=".55"><div class="yr">2018</div><div class="axis"></div><div class="ev"><p><span class="tag t-reg">MIIT</span>5905–5925 MHz allocated to LTE-V2X in China.</p></div></li>
+          <li class="item" data-w=".55"><div class="yr">2019</div><div class="axis"></div><div class="ev"><p><span class="tag t-dep">Deployment</span>First mass-produced cars with ITS-G5 in Europe.</p></div></li>
+          <li class="item" data-w=".55"><div class="yr">2020</div><div class="axis"></div><div class="ev">
+            <p><span class="tag t-3gpp">3GPP</span>Release 16: NR-V2X, the 5G sidelink.</p>
+            <p><span class="tag t-reg">FCC</span>Upper 30 MHz of the 5.9 GHz band assigned to cellular V2X.</p></div></li>
+          <li class="item" data-w=".55"><div class="yr">2022</div><div class="axis"></div><div class="ev">
+            <p><span class="tag t-ieee">IEEE</span>IEEE 802.11bd approved.</p>
+            <p><span class="tag t-3gpp">3GPP</span>Release 17: sidelink power saving and inter-UE coordination.</p></div></li>
+          <li class="item" data-w=".55"><div class="yr">2023</div><div class="axis"></div><div class="ev"><p><span class="tag t-etsi">ETSI</span>Collective Perception Service (TS 103 324).</p></div></li>
+          <li class="item" data-w=".55"><div class="yr">2024</div><div class="axis"></div><div class="ev"><p><span class="tag t-3gpp">3GPP</span>Release 18: unlicensed spectrum, carrier aggregation, LTE/NR co-channel coexistence.</p></div></li>
+        </ol>
+      </div>
+    </div>
+    <div class="more-cue" aria-hidden="true">Scroll ↓</div>
+  </div></div>
+</section>
+
+<!-- ============ CHAPTER 4 ============ -->
+<section id="performance" class="scene">
+  <div class="stage"><div class="wrap">
+    <div class="ch-head">
+      <div class="ch-kicker"><span class="c">Chapter 4 of 5</span><span class="p">Programme parts 4 and 5</span></div>
+      <h2>What the network delivers, and how to model it</h2>
+      <hr class="rule">
+      <p class="ch-intro">What matters to an application is how many messages arrive and how fresh they are, as distance, traffic and message size change.</p>
+    </div>
+    <div class="slot">
+      <div class="frame">
+        <div class="perf">
+          <figure class="item testbed">
+            <video class="clip" autoplay muted loop playsinline preload="auto" poster="assets/testbed_track_poster.jpg" aria-label="1:10-scale connected automated vehicles driving on the test track">
+              <source src="assets/testbed_track.webm" type="video/webm">
+              <source src="assets/testbed_track.mp4" type="video/mp4">
+            </video>
+            <figcaption>Testbed: 1:10-scale connected automated vehicles, ITS-G5 at 5.9 GHz; Day-3 cooperative intersection demonstrated at IEEE ITSC 2026.</figcaption>
+          </figure>
+          <div class="item">
+            <p class="label">What is measured</p>
+            <dl class="mlist">
+              <div><dt>Packet reception ratio</dt><dd>versus distance</dd></div>
+              <div><dt>Age of information</dt><dd>how old the received data are</dd></div>
+              <div><dt>Latency</dt><dd>from generation to reception</dd></div>
+              <div><dt>Channel load</dt><dd>drives congestion control</dd></div>
+            </dl>
+            <p class="label" style="margin-top:18px">Levels of modelling</p>
+            <dl class="mlist">
+              <div><dt>Ideal link</dt><dd>every message arrives</dd></div>
+              <div><dt>Link models</dt><dd>reception versus distance and load</dd></div>
+              <div><dt>Network simulators</dt><dd>WiLabV2Xsim, ns-3 5G-LENA, Veins, Artery</dd></div>
+              <div><dt>Co-simulation</dt><dd>traffic and driving simulators, ray tracing</dd></div>
+              <div><dt>Testbeds</dt><dd>1:10-scale vehicles, as in the video</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="more-cue" aria-hidden="true">Scroll ↓</div>
+  </div></div>
+</section>
+
+<!-- ============ CHAPTER 5 ============ -->
+<section id="future" class="scene alt">
+  <div class="stage"><div class="wrap">
+    <div class="ch-head">
+      <div class="ch-kicker"><span class="c">Chapter 5 of 5</span><span class="p">Programme part 6</span></div>
+      <h2>Toward 6G: learning and cooperation</h2>
+      <hr class="rule">
+      <p class="ch-intro">Learning-based and multi-agent methods use V2X and help to manage it, while the sidelink moves toward 6G.</p>
+    </div>
+    <div class="slot">
+      <div class="frame">
+        <div class="cols3">
+          <div class="item">
+            <h3>Prediction</h3>
+            <ul class="plain">
+              <li>Machine-learning prediction of link quality for the proactive adaptation of cooperative applications.</li>
+              <li>Route selection based on the network quality expected along the road, for infrastructure-assisted automated driving.</li>
+            </ul>
+          </div>
+          <div class="item">
+            <h3>Cooperation</h3>
+            <ul class="plain">
+              <li>Multi-agent learning for resource allocation.</li>
+              <li>Coordination of connected automated vehicles, for example at intersections, under realistic links.</li>
+            </ul>
+          </div>
+          <div class="item">
+            <h3>Toward 6G</h3>
+            <ul class="plain">
+              <li>Research directions for the 6G sidelink, such as non-orthogonal access and repetitions.</li>
+              <li>Outlook: what LLM-based agents in vehicles would require from V2X.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="prose item" style="margin:22px 0 0">The tutorial closes with <b>open problems</b> and questions.</p>
+      </div>
+      <div class="frame">
+        <div class="era item" data-w=".5"><h3>Toward 2030</h3><span>2023 onward</span></div>
+        <ol class="timeline">
+          <li class="item" data-w=".55"><div class="yr">2023</div><div class="axis"></div><div class="ev"><p><span class="tag t-itu">ITU-R</span>IMT-2030 framework for 6G (M.2160).</p></div></li>
+          <li class="item" data-w=".55"><div class="yr">2025</div><div class="axis"></div><div class="ev"><p><span class="tag t-3gpp">3GPP</span>Release 20: 6G study.</p></div></li>
+          <li class="item future" data-w=".55"><div class="yr">~2030</div><div class="axis"></div><div class="ev"><p><span class="tag t-3gpp">3GPP</span>Release 21: first 6G specifications expected.</p></div></li>
+        </ol>
+      </div>
+    </div>
+    <div class="more-cue" aria-hidden="true">Scroll ↓</div>
+  </div></div>
+</section>
+
+<!-- ============ PROGRAMME ============ -->
+<section id="programme" class="scene">
+  <div class="stage"><div class="wrap">
+    <div class="ch-head">
+      <div class="ch-kicker"><span class="c">The tutorial</span><span class="p">Tentative · 3 hours with a break</span></div>
+      <h2>Programme</h2>
+      <hr class="rule">
+    </div>
+    <div class="slot">
+      <div class="frame">
+        <div class="part-h item" data-w=".5"><span>Part I · Fundamentals</span><span>90 min</span></div>
+        <div class="row item" data-w=".7"><div class="n">1</div><div><h3>Why V2X matters for intelligent vehicles</h3><p>Communication modes; from awareness and warnings to collective perception.</p></div><div class="who">V. Todisco, L. M. Amorosa</div><div class="min">20 min</div></div>
+        <div class="row item" data-w=".7"><div class="n">2</div><div><h3>Standardisation, regulation and deployment: where V2X stands today</h3><p>ETSI, SAE, IEEE, 3GPP and the sidelink toward 6G; spectrum and deployment in Europe, the United States and China.</p></div><div class="who">V. Todisco</div><div class="min">35 min</div></div>
+        <div class="row item" data-w=".7"><div class="n">3</div><div><h3>Channel access and congestion control</h3><p>Contention and congestion control; sidelink Mode 1 and Mode 2.</p></div><div class="who">V. Todisco</div><div class="min">35 min</div></div>
+      </div>
+      <div class="frame">
+        <div class="brk item" data-w=".4">Break</div>
+        <div class="part-h item" data-w=".5"><span>Part II · What the network delivers, how to model it, and how learning uses it</span><span>90 min</span></div>
+        <div class="row item" data-w=".7"><div class="n">4</div><div><h3>Performance as seen by a cooperative application</h3><p>Reception versus distance, age of information, latency, channel load; collective perception traffic.</p></div><div class="who">V. Todisco</div><div class="min">30 min</div></div>
+        <div class="row item" data-w=".7"><div class="n">5</div><div><h3>Modelling V2X in intelligent-vehicle studies</h3><p>Link models, network simulators, co-simulation, testbeds.</p></div><div class="who">V. Todisco</div><div class="min">25 min</div></div>
+        <div class="row item" data-w=".7"><div class="n">6</div><div><h3>Learning and cooperation over V2X, toward 6G</h3><p>Link-quality prediction and connectivity-aware route selection; multi-agent coordination; 6G sidelink directions; LLM-based agents; Q&amp;A.</p></div><div class="who">L. M. Amorosa, V. Todisco</div><div class="min">35 min</div></div>
+      </div>
+    </div>
+    <div class="more-cue" aria-hidden="true">Scroll ↓</div>
+  </div></div>
+</section>
+
+<!-- ============ PRESENTERS ============ -->
+<section id="presenters" class="scene alt">
+  <div class="stage"><div class="wrap">
+    <div class="ch-head">
+      <div class="ch-kicker"><span class="c">The tutorial</span></div>
+      <h2>Presenters</h2>
+      <hr class="rule">
+    </div>
+    <div class="slot">
+      <div class="frame">
+        <div class="ppl">
+          <article class="person item">
+            <header><div class="mono" aria-hidden="true">VT</div><div><h3>Vittorio Todisco</h3><div class="aff">Research Fellow, University of Bologna; WiLab–CNIT, Italy</div></div></header>
+            <p>PhD in Automotive Engineering for Intelligent Mobility (University of Bologna, 2025); research period at Cohda Wireless, Australia. Works on the LTE-V2X and NR-V2X sidelink and its evolution toward 6G, radio resource allocation, coexistence of IEEE 802.11p and cellular V2X, and collective perception traffic. Co-maintainer of WiLabV2Xsim; follows V2X standardisation in ETSI and the Car 2 Car Communication Consortium.</p>
+            <p class="prev">Previous tutorials: IEEE CCNC 2026, with C. Casetti; IEEE VTC2026-Fall, with M. Rapelli. Demonstration of a Day-3 cooperative intersection with mini-cars at IEEE ITSC 2026. Workshop co-chair at IEEE CCNC 2027. Teaching tutor, Laboratory of Vehicular Networks (MSc, University of Bologna).</p>
+            <p class="small" style="margin:0"><a href="https://www.unibo.it/sitoweb/vittorio.todisco/en">Institutional page</a> · <a href="mailto:vittorio.todisco@unibo.it">vittorio.todisco@unibo.it</a></p>
+          </article>
+          <article class="person item">
+            <header><div class="mono" aria-hidden="true">LMA</div><div><h3>Lorenzo Mario Amorosa</h3><div class="aff">Research Fellow, University of Bologna; WiLab–CNIT, Italy</div></div></header>
+            <p>PhD from the University of Bologna. Works on multi-agent learning, graph neural networks and data-driven models for wireless networks, including channel prediction for connected vehicles, connectivity-aware route selection for infrastructure-assisted automated driving and the coordination of connected automated vehicles (IEEE TCOM, TMC, TMLCN, ICC, WCNC, ICMLCN).</p>
+            <p class="prev">Teaching tutor, Big Data for Communications (MSc, University of Bologna), since 2021.</p>
+            <p class="small" style="margin:0"><a href="https://www.unibo.it/sitoweb/lorenzomario.amorosa/en">Institutional page</a> · <a href="mailto:lorenzomario.amorosa@unibo.it">lorenzomario.amorosa@unibo.it</a></p>
+          </article>
+        </div>
+        <div class="affil item" data-w=".6" aria-label="Affiliations"><img src="assets/logo_unibo.png" alt="University of Bologna" class="seal"><img src="assets/logo_wilab.png" alt="WiLab"><img src="assets/logo_cnit.png" alt="CNIT"></div>
+      </div>
+    </div>
+    <div class="more-cue" aria-hidden="true">Scroll ↓</div>
+  </div></div>
+</section>
+
+<!-- ============ PARTICIPATION ============ -->
+<section id="participation" class="scene">
+  <div class="stage"><div class="wrap">
+    <div class="ch-head">
+      <div class="ch-kicker"><span class="c">The tutorial</span></div>
+      <h2>Participation and material</h2>
+      <hr class="rule">
+    </div>
+    <div class="slot">
+      <div class="frame">
+        <div class="cols3">
+          <div class="item"><h3>Who should attend</h3><p>PhD students, researchers and engineers in intelligent vehicles and ITS. No wireless background needed.</p></div>
+          <div class="item"><h3>Format</h3><p>Lectures, the open-source simulator WiLabV2Xsim and a recorded demonstration; questions after each part and a final open discussion.</p></div>
+          <div class="item"><h3>Material</h3><p>Slides, the recorded demonstration, a reading list and the WiLabV2Xsim configuration files of the scenarios shown will be published on this page and remain online after the conference.</p></div>
+        </div>
+      </div>
+      <div class="frame">
+        <div class="refs item">
+          <h3>Selected references</h3>
+          <ol>
+            <li>3GPP TR 37.885, “Study on evaluation methodology of new Vehicle-to-Everything (V2X) use cases for LTE and NR,” Release 15.</li>
+            <li>V. Todisco, M. Andreani, M. L. Merani, A. Bazzi, “5G NR-V2X scheduling approaches for CPM variable size traffic,” in <em>Proc. IEEE VNC</em>, 2026.</li>
+            <li>V. Todisco, S. Bartoletti, C. Campolo, A. Molinaro, A. O. Berthet, A. Bazzi, “Performance analysis of sidelink 5G-V2X Mode 2 through an open-source simulator,” <em>IEEE Access</em>, vol. 9, 2021.</li>
+            <li>L. Farina, V. Todisco, F. Gavioli <em>et al.</em>, “A practical implementation of Day-3 cooperative intersection with automated connected mini-cars,” in <em>Proc. IEEE ITSC</em>, 2026.</li>
+            <li>F. Dressler, C. Sommer, D. Eckhoff, O. K. Tonguz, “Toward realistic simulation of intervehicle communication: Models, techniques, and pitfalls,” <em>IEEE Veh. Technol. Mag.</em>, vol. 6, no. 3, 2011.</li>
+            <li>A. Giovannini, L. M. Amorosa, V. Todisco, C. Campolo, A. Molinaro, H. Su, A. Bazzi, “Proactive URLLC adaptation for connected vehicles through ML-based channel prediction,” in <em>Proc. IEEE COINS</em>, 2026.</li>
+            <li>A. Giovannini, C. Campolo, V. Todisco, A. Molinaro, L. M. Amorosa, L. Lei, A. Bazzi, “Path selection based on network service quality for infrastructure-assisted automated driving,” in <em>Proc. IEEE WCNC</em>, 2025.</li>
+            <li>A. Bazzi, C. Campolo, V. Todisco, S. Bartoletti <em>et al.</em>, “Toward 6G vehicle-to-everything sidelink: Nonorthogonal multiple access in the autonomous mode,” <em>IEEE Veh. Technol. Mag.</em>, 2023.</li>
+            <li>A. Bazzi, V. Todisco, A. Molinaro, A. O. Berthet <em>et al.</em>, “Exploiting repetitions and interference cancellation for the 6G-V2X sidelink autonomous mode,” <em>IEEE Trans. Veh. Technol.</em>, 2026.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="more-cue" aria-hidden="true">Scroll ↓</div>
+  </div></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Tutorial proposed to IEEE IV 2027; this is not an official page of IEEE or of the symposium. Programme subject to acceptance (notification: 15 December 2026).</p>
+    <p>Contact: <a href="mailto:vittorio.todisco@unibo.it">vittorio.todisco@unibo.it</a></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var nav = document.querySelector('nav.site');
+  var screensQuery = window.matchMedia('(min-width: 1000px) and (min-height: 600px)');
+  var intro = document.querySelector('.intro');
+  var mini = document.querySelector('.minihead');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // The testbed video always plays, muted and in a loop
+  var videos = [].slice.call(document.querySelectorAll('video.clip'));
+  function playAll() { videos.forEach(function (v) { v.muted = true; v.loop = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); }); }
+  playAll();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) playAll(); });
+
+  var scenes = [].slice.call(document.querySelectorAll('.scene'));
+  var bodies = scenes.map(function (sc) { return sc.querySelector('.slot'); });
+  var cues = scenes.map(function (sc) { return sc.querySelector('.more-cue'); });
+  var pinned = false, stops = [], stopBody = [];
+
+  function canScroll(b, dir) {
+    if (!b) return false;
+    return dir > 0 ? b.scrollTop + b.clientHeight < b.scrollHeight - 2 : b.scrollTop > 2;
+  }
+  function markMore() {
+    bodies.forEach(function (b, k) {
+      var more = pinned && canScroll(b, 1);
+      b.classList.toggle('more', more);
+      if (cues[k]) cues[k].classList.toggle('off', !more);
+    });
+  }
+
+  // Positions of the screens, measured on the current layout every time they are needed
+  function computeStops() {
+    var navH = nav.offsetHeight, miniH = pinned ? mini.offsetHeight : 0;
+    var headH = miniH + navH;   // compact bar + menu, above every section
+    if (root.style.getPropertyValue('--head-h') !== headH + 'px') {
+      root.style.setProperty('--nav-h', navH + 'px');
+      root.style.setProperty('--mini-h', miniH + 'px');
+      root.style.setProperty('--head-h', headH + 'px');
+    }
+    // the full header is the first screen, then one screen per section
+    stops = [0]; stopBody = [null];
+    scenes.forEach(function (sc, k) { stops.push(Math.max(0, sc.offsetTop - headH)); stopBody.push(bodies[k]); });
+    var max = root.scrollHeight - window.innerHeight;
+    if (max - stops[stops.length - 1] > 4) { stops.push(max); stopBody.push(null); }
+  }
+  function layout() {
+    pinned = screensQuery.matches;
+    root.classList.toggle('pin', pinned);
+    computeStops();
+    collapse();
+    markMore();
+    progress();
+  }
+
+  // Reading progress under the navigation bar
+  var bar = document.querySelector('.progress span');
+  function progress() {
+    var h = root.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, window.scrollY / h * 100) : 0) + '%';
+  }
+
+  function indexAt(y) {
+    var i = 0;
+    for (var k = 0; k < stops.length; k++) if (stops[k] <= y + 3) i = k;
+    return i;
+  }
+  var busyUntil = 0;
+  function go(dir) {
+    computeStops();
+    var i = indexAt(window.scrollY), j = i + dir;
+    if (j < 0 || j >= stops.length) return;
+    var b = stopBody[j];
+    if (b) b.scrollTop = dir > 0 ? 0 : b.scrollHeight;   // going back lands on the end of the previous section
+    markMore();
+    busyUntil = Date.now() + (reduce ? 250 : 900);
+    window.scrollTo({ top: stops[j], behavior: reduce ? 'auto' : 'smooth' });
+  }
+
+  // Wheel: first the blocks of the current section scroll; at their end, a new gesture moves to the next section
+  var lastWheel = 0, acc = 0, used = false, inner = false;
+  window.addEventListener('wheel', function (e) {
+    if (!pinned || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+    var dir = e.deltaY > 0 ? 1 : -1, now = Date.now();
+    if (now - lastWheel > 220) { acc = 0; used = false; inner = false; }   // a new gesture
+    lastWheel = now;
+    if (now < busyUntil) { e.preventDefault(); return; }
+    computeStops();
+    var b = stopBody[indexAt(window.scrollY)];
+    if (canScroll(b, dir)) {
+      inner = true;
+      if (!b.contains(e.target)) { e.preventDefault(); b.scrollTop += e.deltaY; }
+      return;
+    }
+    e.preventDefault();
+    if (used || inner) return;   // the blocks just ended: wait for a new gesture
+    acc += e.deltaY;
+    if (Math.abs(acc) >= 20) { go(dir); used = true; acc = 0; }
+  }, { passive: false });
+
+  window.addEventListener('keydown', function (e) {
+    if (!pinned || e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|VIDEO)$/.test(t.tagName))) return;
+    var k = e.key, dir = 0, step = 0;
+    computeStops();
+    var b = stopBody[indexAt(window.scrollY)];
+    if (k === 'ArrowDown') { dir = 1; step = 90; }
+    else if (k === 'ArrowUp') { dir = -1; step = 90; }
+    else if (k === 'PageDown' || (k === ' ' && !e.shiftKey)) { dir = 1; step = b ? b.clientHeight * 0.85 : 0; }
+    else if (k === 'PageUp' || (k === ' ' && e.shiftKey)) { dir = -1; step = b ? b.clientHeight * 0.85 : 0; }
+    if (!dir) return;
+    e.preventDefault();
+    if (Date.now() < busyUntil) return;
+    if (canScroll(b, dir)) b.scrollBy({ top: dir * step, behavior: reduce ? 'auto' : 'smooth' });
+    else go(dir);
+  });
+
+  // The compact bar appears once the full header has mostly left the screen
+  function collapse() {
+    root.classList.toggle('collapsed', pinned && window.scrollY > intro.offsetHeight * 0.5);
+  }
+  bodies.forEach(function (b) { b.addEventListener('scroll', markMore, { passive: true }); });
+  window.addEventListener('scroll', function () { progress(); collapse(); }, { passive: true });
+  var t = null;
+  // After the header height is known (or changes), stay on the same screen
+  function settle(initial) {
+    if (!pinned) return;
+    computeStops();
+    var offset = 1, target = null;
+    if (initial) {
+      var el = location.hash && document.getElementById(location.hash.slice(1));
+      var k = el ? scenes.indexOf(el) : -1;
+      target = k >= 0 ? stops[offset + k] : 0;
+    } else {
+      var cands = [intro].concat(scenes), best = 0, area = -1;
+      cands.forEach(function (c, n) {
+        var r = c.getBoundingClientRect();
+        var vis = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+        if (vis > area) { area = vis; best = n; }
+      });
+      target = stops[best];
+    }
+    if (target != null && Math.abs(window.scrollY - target) > 2) window.scrollTo({ top: target, behavior: 'instant' });
+  }
+  function relayout() { layout(); settle(false); }
+  window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(relayout, 120); });
+  window.addEventListener('load', relayout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+  layout();
+  settle(true);
+
+  if (!('IntersectionObserver' in window)) {
+    [].forEach.call(document.querySelectorAll('.item'), function (el) { el.classList.add('in'); });
+    return;
+  }
+
+  // Blocks that come into view together appear one after the other
+  var io = new IntersectionObserver(function (entries) {
+    var batch = entries.filter(function (e) { return e.isIntersecting; }).map(function (e) { return e.target; });
+    batch.sort(function (a, b) {
+      var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      return (Math.round(ra.top) - Math.round(rb.top)) || (ra.left - rb.left);
+    });
+    batch.forEach(function (el, k) {
+      el.style.transitionDelay = Math.min(k, 6) * 100 + 'ms';
+      el.classList.add('in');
+      io.unobserve(el);
+    });
+    // blocks still sliding in make a section look taller: check the "Scroll" hint again once they are in place
+    if (batch.length) setTimeout(markMore, 1500);
+  }, { rootMargin: '0px 0px -6% 0px' });
+  [].forEach.call(document.querySelectorAll('.item'), function (el) { io.observe(el); });
+
+  // Highlight the section on screen
+  var links = [].slice.call(document.querySelectorAll('nav.site a.l'));
+  var strip = document.querySelector('nav.site .wrap');
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  var spy = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      links.forEach(function (a) { a.classList.remove('on'); });
+      var a = byId[e.target.id];
+      if (!a) return;
+      a.classList.add('on');
+      if (a.offsetLeft < strip.scrollLeft || a.offsetLeft + a.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+        strip.scrollLeft = a.offsetLeft - 16;
+      }
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  scenes.forEach(function (s) { spy.observe(s); });
+})();
+</script>
+
+</body>
+</html>
